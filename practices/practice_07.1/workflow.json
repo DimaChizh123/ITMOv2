@@ -1,0 +1,891 @@
+{
+  "name": "Practice_7.1",
+  "nodes": [
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "value": "DimaChizh123",
+          "mode": "list",
+          "cachedResultName": "DimaChizh123",
+          "cachedResultUrl": "https://github.com/DimaChizh123"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "AITest",
+          "mode": "list",
+          "cachedResultName": "AITest",
+          "cachedResultUrl": "https://github.com/DimaChizh123/AITest"
+        },
+        "events": [
+          "pull_request",
+          "issue_comment"
+        ],
+        "options": {}
+      },
+      "id": "e14cf875-4937-4627-979c-d9fbc0670360",
+      "name": "PR Trigger",
+      "type": "n8n-nodes-base.githubTrigger",
+      "position": [
+        -1152,
+        -96
+      ],
+      "webhookId": "c6a30e53-bda5-4922-87f3-8cdfb399a35f",
+      "notesInFlow": false,
+      "typeVersion": 1,
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior Python developer.\n\nСделай короткий и конкретный code review ТОЛЬКО этого блока изменений в файле {{ $json.path }}.\nНайди баги, проблемы безопасности, производительности и нарушения best practices.\nЕсли серьёзных проблем нет, кратко напиши, что блок выглядит корректно.\n\nБлок diff:\n{{ $json.hunk }}",
+        "options": {
+          "systemMessage": ""
+        }
+      },
+      "id": "6120c252-ffa6-4b5c-9e73-274a24650b8e",
+      "name": "Code Review Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        320,
+        -112
+      ],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "DimaChizh123",
+          "mode": "list",
+          "cachedResultName": "DimaChizh123",
+          "cachedResultUrl": "https://github.com/DimaChizh123"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "AITest",
+          "mode": "list",
+          "cachedResultName": "AITest",
+          "cachedResultUrl": "https://github.com/DimaChizh123/AITest"
+        },
+        "issueNumber": "={{ $('Normalize').item.json.pr_number }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "ReviewedByAI"
+            }
+          ]
+        }
+      },
+      "id": "be50ffa7-94cb-4dc9-897f-339e64f09e37",
+      "name": "Add Label to PR",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        1008,
+        -96
+      ],
+      "webhookId": "70d2db56-965b-4f1f-817c-1fbb311320c0",
+      "typeVersion": 1,
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7e2883e7-4ca2-47b8-a14c-2da8d55bd8bc",
+              "name": "pr_number",
+              "value": "={{ $json.body.number || $json.body.issue?.number }}",
+              "type": "number"
+            },
+            {
+              "id": "d1b2d7af-6009-46f0-b140-8a6da8f96563",
+              "name": "pr_url",
+              "value": "={{ $json.body.pull_request?.url || $json.body.issue?.pull_request?.url || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "7c618e71-b35f-41c3-9e8c-9fdbc7f6785a",
+              "name": "action",
+              "value": "={{ $json.body.action || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "324a2dcd-122a-44d7-9f65-f1573e73472a",
+              "name": "comment",
+              "value": "={{ $json.body.comment?.body || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -992,
+        -96
+      ],
+      "id": "d77177c7-135e-40e6-bb47-7b4e0628284a",
+      "name": "Normalize"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Normalize').item.json.action }}",
+                    "rightValue": "opened",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "081fabbb-e4ef-498f-9487-492d82a71df1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "opened"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "2e5cd6e8-0a8c-40f1-a18d-16db565fbe8c",
+                    "leftValue": "={{ $('Normalize').item.json.action }}",
+                    "rightValue": "created",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "created"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -512,
+        -96
+      ],
+      "id": "75dab40f-90d4-4718-a97c-caff7b42aff0",
+      "name": "Recognize Action"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Normalize').item.json.comment }}",
+                    "rightValue": "/make_ai_review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "937efb6e-323f-417e-a68d-82b313798aac"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "default"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a9fc64e3-6f37-4eb3-930e-0ecddd8f6f72",
+                    "leftValue": "={{ $('Normalize').item.json.comment }}",
+                    "rightValue": "/make_other_ai_review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "other"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -320,
+        256
+      ],
+      "id": "5284181a-d08e-4e6e-a187-21934eefe1c2",
+      "name": "Choose Model"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior Python developer.\n\nСделай короткий и конкретный code review ТОЛЬКО этого блока изменений в файле {{ $json.path }}.\nНайди баги, проблемы безопасности, производительности и нарушения best practices.\nЕсли серьёзных проблем нет, кратко напиши, что блок выглядит корректно.\n\nБлок diff:\n{{ $json.hunk }}",
+        "options": {
+          "systemMessage": ""
+        }
+      },
+      "id": "7a5a0ce5-d47d-493d-9dec-112dbde7a408",
+      "name": "Code Review Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        304,
+        272
+      ],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openai/gpt-5",
+          "mode": "list",
+          "cachedResultName": "openai/gpt-5"
+        },
+        "options": {}
+      },
+      "id": "bfeab278-1059-4873-a450-8c634ed03218",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        320,
+        32
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "ojQnV66zx45lQfuC",
+          "name": "VseLLM OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "google/gemini-4-hydrogen",
+          "mode": "list",
+          "cachedResultName": "google/gemini-4-hydrogen"
+        },
+        "options": {}
+      },
+      "id": "cf1ce24f-1ca0-4e0d-a130-4f4c99933c97",
+      "name": "Google Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        304,
+        416
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "ojQnV66zx45lQfuC",
+          "name": "VseLLM OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Normalize').item.json.comment }}",
+                    "rightValue": "/make_ai_review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "937efb6e-323f-417e-a68d-82b313798aac"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "default"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a9fc64e3-6f37-4eb3-930e-0ecddd8f6f72",
+                    "leftValue": "={{ $('Normalize').item.json.comment }}",
+                    "rightValue": "/make_other_ai_review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "other"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1168,
+        -96
+      ],
+      "id": "1672232f-e2bb-4b8a-b210-e222e1b0f6ec",
+      "name": "Choose Review Type"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "sQJBH4rM3NUMjG1D",
+          "mode": "list",
+          "cachedResultName": "reviewed_prs",
+          "cachedResultUrl": "/projects/Xetz4g7cXpMbfRUw/datatables/sQJBH4rM3NUMjG1D"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pr_id": "={{ $('Normalize').item.json.pr_number }}",
+            "review_type": "default"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pr_id",
+              "displayName": "pr_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "review_type",
+              "displayName": "review_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        -176
+      ],
+      "id": "245621c3-5b4a-4766-a392-512426e1ed8a",
+      "name": "Insert Row Default"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "sQJBH4rM3NUMjG1D",
+          "mode": "list",
+          "cachedResultName": "reviewed_prs",
+          "cachedResultUrl": "/projects/Xetz4g7cXpMbfRUw/datatables/sQJBH4rM3NUMjG1D"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pr_id": "={{ $('Normalize').item.json.pr_number }}",
+            "review_type": "other"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "pr_id",
+              "displayName": "pr_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "review_type",
+              "displayName": "review_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        -32
+      ],
+      "id": "b16676c2-5018-4bdf-91a0-bba719bdf0c5",
+      "name": "Insert Row Other"
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "sQJBH4rM3NUMjG1D",
+          "mode": "list",
+          "cachedResultName": "reviewed_prs",
+          "cachedResultUrl": "/projects/Xetz4g7cXpMbfRUw/datatables/sQJBH4rM3NUMjG1D"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "pr_id",
+              "keyValue": "={{ $('Normalize').item.json.pr_number }}"
+            },
+            {
+              "keyName": "review_type",
+              "keyValue": "default"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        128
+      ],
+      "id": "cd3eca00-7ae5-4795-9a94-6cc3864d885a",
+      "name": "If Default Does Not Exist"
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "sQJBH4rM3NUMjG1D",
+          "mode": "list",
+          "cachedResultName": "reviewed_prs",
+          "cachedResultUrl": "/projects/Xetz4g7cXpMbfRUw/datatables/sQJBH4rM3NUMjG1D"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "pr_id",
+              "keyValue": "={{ $('Normalize').item.json.pr_number }}"
+            },
+            {
+              "keyName": "review_type",
+              "keyValue": "other"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        272
+      ],
+      "id": "a002060f-8694-41b9-8f9c-d76eab8f07f6",
+      "name": "If Other Does Not Exist"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.pr_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.v3.diff"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b9f0a186-5361-4fb8-99a1-a0a9fa9362b8",
+      "name": "Get file's PR info",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -832,
+        -96
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "HRSr4G1gotuXfnWr",
+          "name": "DimaChizh123 Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const diff = ($input.first().json.data || '').replace(/\\r\\n/g, '\\n').replace(/\\n$/, '');\nconst lines = diff.split('\\n');\n\nconst hunks = [];\nlet currentPath = null;\nlet oldPath = null;\nlet currentHunk = null;\n\nfunction flushHunk() {\n  if (!currentHunk) return;\n  if (currentHunk.path && currentHunk.lastAddedLine !== null) {\n    hunks.push({\n      json: {\n        path: currentHunk.path,\n        start_line: currentHunk.firstAddedLine,\n        line: currentHunk.lastAddedLine,\n        side: 'RIGHT',\n        hunk: currentHunk.lines.join('\\n'),\n      },\n      pairedItem: { item: 0 },\n    });\n  } else if (currentHunk.oldPath && currentHunk.lastDeletedLine !== null) {\n    hunks.push({\n      json: {\n        path: currentHunk.oldPath,\n        start_line: currentHunk.firstDeletedLine,\n        line: currentHunk.lastDeletedLine,\n        side: 'LEFT',\n        hunk: currentHunk.lines.join('\\n'),\n      },\n      pairedItem: { item: 0 },\n    });\n  }\n  currentHunk = null;\n}\n\nfor (const line of lines) {\n  if (line.startsWith('diff --git ')) {\n    flushHunk();\n    currentPath = null;\n    oldPath = null;\n    continue;\n  }\n  if (line.startsWith('--- a/')) {\n    oldPath = line.slice(6).trim();\n    continue;\n  }\n  if (line.startsWith('+++ b/')) {\n    currentPath = line.slice(6).trim();\n    continue;\n  }\n  if (line.startsWith('+++ /dev/null')) {\n    currentPath = null;\n    continue;\n  }\n\n  const match = line.match(/^@@ -(\\d+)(?:,\\d+)? \\+(\\d+)(?:,\\d+)? @@/);\n  if (match) {\n    flushHunk();\n    currentHunk = {\n      path: currentPath,\n      oldPath,\n      oldLine: parseInt(match[1], 10),\n      newLine: parseInt(match[2], 10),\n      firstAddedLine: null,\n      lastAddedLine: null,\n      firstDeletedLine: null,\n      lastDeletedLine: null,\n      lines: [line],\n    };\n    continue;\n  }\n\n  if (!currentHunk) continue;\n\n  if (line.startsWith('+')) {\n    if (currentHunk.firstAddedLine === null) currentHunk.firstAddedLine = currentHunk.newLine;\n    currentHunk.lastAddedLine = currentHunk.newLine;\n    currentHunk.lines.push(`[L${currentHunk.newLine}] ${line}`);\n    currentHunk.newLine++;\n  } else if (line.startsWith('-')) {\n    if (currentHunk.firstDeletedLine === null) currentHunk.firstDeletedLine = currentHunk.oldLine;\n    currentHunk.lastDeletedLine = currentHunk.oldLine;\n    currentHunk.lines.push(`[old L${currentHunk.oldLine}] ${line}`);\n    currentHunk.oldLine++;\n  } else if (line.startsWith('\\\\')) {\n    currentHunk.lines.push(line);\n  } else {\n    currentHunk.lines.push(`[L${currentHunk.newLine}] ${line}`);\n    currentHunk.oldLine++;\n    currentHunk.newLine++;\n  }\n}\n\nflushHunk();\nreturn hunks;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        -96
+      ],
+      "id": "c16603c8-bbf7-471c-b48f-7d3741561cc8",
+      "name": "Split Diff Into Hunks"
+    },
+    {
+      "parameters": {
+        "jsCode": "const agentItems = $input.all();\nconst hunks = $('Split Diff Into Hunks').all();\nconst comment = $('Normalize').first().json.comment || '';\nconst isOther = comment.includes('/make_other_ai_review');\n\nconst comments = [];\nfor (let i = 0; i < agentItems.length; i++) {\n  const text = (agentItems[i].json.output || '').trim();\n  const hunk = hunks[i]?.json;\n  if (!text || !hunk) continue;\n\n  const reviewComment = {\n    path: hunk.path,\n    line: hunk.line,\n    side: hunk.side,\n    body: text,\n  };\n\n  if (hunk.start_line && hunk.start_line < hunk.line) {\n    reviewComment.start_line = hunk.start_line;\n    reviewComment.start_side = hunk.side;\n  }\n\n  comments.push(reviewComment);\n}\n\nreturn [\n  {\n    json: {\n      event: 'COMMENT',\n      body: isOther\n        ? `AI Code Review (Gemini 4 Hydrogen): проверено блоков - ${comments.length}`\n        : `AI Code Review (GPT 5): проверено блоков - ${comments.length}`,\n      comments,\n    },\n    pairedItem: { item: 0 },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "4256a39a-cf29-4a59-a330-e62ab08ca730",
+      "name": "Build Review Payload"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Normalize').first().json.pr_url }}/reviews",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        816,
+        -96
+      ],
+      "id": "e544ffd7-8880-4a83-8535-9f0028a9ec25",
+      "name": "Publish Inline Review",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "HRSr4G1gotuXfnWr",
+          "name": "DimaChizh123 Bearer Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "PR Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Review Agent": {
+      "main": [
+        [
+          {
+            "node": "Build Review Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Get file's PR info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recognize Action": {
+      "main": [
+        [
+          {
+            "node": "Code Review Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Choose Model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Model": {
+      "main": [
+        [
+          {
+            "node": "If Default Does Not Exist",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If Other Does Not Exist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Review Agent1": {
+      "main": [
+        [
+          {
+            "node": "Build Review Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Code Review Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Code Review Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Label to PR": {
+      "main": [
+        [
+          {
+            "node": "Choose Review Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Review Type": {
+      "main": [
+        [
+          {
+            "node": "Insert Row Default",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert Row Other",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Default Does Not Exist": {
+      "main": [
+        [
+          {
+            "node": "Code Review Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Other Does Not Exist": {
+      "main": [
+        [
+          {
+            "node": "Code Review Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get file's PR info": {
+      "main": [
+        [
+          {
+            "node": "Split Diff Into Hunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Diff Into Hunks": {
+      "main": [
+        [
+          {
+            "node": "Recognize Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Review Payload": {
+      "main": [
+        [
+          {
+            "node": "Publish Inline Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish Inline Review": {
+      "main": [
+        [
+          {
+            "node": "Add Label to PR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "32395a35-f03a-4a42-988c-4e1e65258407",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "68dbbb4e8fa686c3fd4e9982ade6836edb66976f207553e7ac22df961581c78c"
+  },
+  "nodeGroups": [],
+  "id": "BMyuaKxe0kPcWX2g",
+  "tags": []
+}
