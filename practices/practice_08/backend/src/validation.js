@@ -97,11 +97,9 @@ export function validateCreateRunPayload(payload) {
 
   const fieldErrors = {};
 
-  // 1. Title
+  // 1. Title (optional; auto-generated on server if empty)
   const rawTitle = typeof payload.title === 'string' ? payload.title.trim() : '';
-  if (rawTitle.length === 0) {
-    fieldErrors.title = 'Введите название или источник головоломки';
-  } else if (rawTitle.length > MAX_TITLE_LENGTH) {
+  if (rawTitle.length > MAX_TITLE_LENGTH) {
     fieldErrors.title = `Название не должно превышать ${MAX_TITLE_LENGTH} символов`;
   }
 

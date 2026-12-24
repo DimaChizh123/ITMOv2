@@ -138,9 +138,17 @@ export function createApp({ storage }) {
           return;
         }
 
+        const existingRuns = await storage.getAll();
+        const maxNum = existingRuns.reduce((max, item) => {
+          const m = /^Партия №(\d+)$/.exec(item.title);
+          return m ? Math.max(max, Number(m[1])) : max;
+        }, existingRuns.length);
+        const generatedTitle = `Партия №${maxNum + 1}`;
+
         const run = {
           id: randomUUID(),
           ...validation.data,
+          title: validation.data.title || generatedTitle,
           createdAt: new Date().toISOString(),
         };
 
@@ -189,6 +197,7 @@ export function createApp({ storage }) {
           const updated = await storage.updateById(id, (prev) => ({
             ...prev,
             ...validation.data,
+            title: validation.data.title || prev.title,
           }));
           const allRuns = await storage.getAll();
 

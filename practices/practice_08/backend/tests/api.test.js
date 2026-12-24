@@ -81,9 +81,9 @@ test('duration parsing and formatting work correctly', () => {
   assert.equal(formatDuration(3912), '1:05:12');
 });
 
-test('payload validation catches whitespace-only title and invalid fields', () => {
+test('payload validation catches too-long title and invalid required fields', () => {
   const res = validateCreateRunPayload({
-    title: '   ',
+    title: 'A'.repeat(121),
     difficulty: 'impossible',
     duration: '00:00',
     mistakes: -1,
@@ -133,7 +133,7 @@ test('HTTP API full CRUD, filtering, stats, and persistence', async () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        title: '   ',
+        title: 'A'.repeat(121),
         difficulty: 'hard',
         duration: '99:99',
         mistakes: 0,
@@ -170,12 +170,12 @@ test('HTTP API full CRUD, filtering, stats, and persistence', async () => {
     assert.equal(created1.stats.flawlessRate, 100);
     assert.equal(created1.stats.bestTimeFormatted, '12:30');
 
-    // 6. POST valid run #2
+    // 6. POST valid run #2 with blank title -> auto-generated title "Партия №2"
     const createRes2 = await fetch(`${baseUrl}/api/runs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        title: 'Утренняя разминка',
+        title: '   ',
         difficulty: 'easy',
         duration: '04:30',
         mistakes: 2,
@@ -184,6 +184,7 @@ test('HTTP API full CRUD, filtering, stats, and persistence', async () => {
     });
     assert.equal(createRes2.status, 201);
     const created2 = await createRes2.json();
+    assert.equal(created2.run.title, 'Партия №2');
     assert.equal(created2.stats.totalRuns, 2);
     assert.equal(created2.stats.flawlessRuns, 1);
     assert.equal(created2.stats.flawlessRate, 50);
