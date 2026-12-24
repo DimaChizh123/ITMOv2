@@ -1,0 +1,675 @@
+{
+  "name": "Weekly Stats",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * MON"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "be4edfa2-0bc8-4b0b-bd60-90a80748ec7c",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "194d7925-616f-4aec-9df3-345a55cc9303",
+              "name": "=week_start",
+              "value": "={{ $now.toUTC().minus({ days: 7 }).toISODate() }}",
+              "type": "string"
+            },
+            {
+              "id": "dec5680b-1ef7-45ba-927c-1bc378b30f75",
+              "name": "=week_end",
+              "value": "={{ $now.toUTC().toISODate() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "0ace1117-ddbe-429d-8e01-cb2c7cfea5d3",
+      "name": "Set Period"
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/search/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "100"
+            },
+            {
+              "name": "q",
+              "value": "=repo:DimaChizh123/AITest is:issue created:>={{ $('Set Period').first().json.week_start }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "9ed22022-8c80-46e0-96c7-3d5f059cfb9b",
+      "name": "Get Opened Issues",
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/search/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "100"
+            },
+            {
+              "name": "q",
+              "value": "=repo:DimaChizh123/AITest is:issue is:closed closed:>={{ $('Set Period').first().json.week_start }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        736,
+        0
+      ],
+      "id": "aba7f5de-1fe7-41e6-a046-c6ee57e5a59c",
+      "name": "Get Closed Issues",
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/search/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "100"
+            },
+            {
+              "name": "q",
+              "value": "=repo:DimaChizh123/AITest is:issue label:needs-triage created:>={{ $('Set Period').first().json.week_start }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "5199a0e8-3f37-494f-bc82-fbc2b9f11666",
+      "name": "Get Needs Triage",
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/search/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "100"
+            },
+            {
+              "name": "q",
+              "value": "=repo:DimaChizh123/AITest is:pr created:>={{ $('Set Period').first().json.week_start }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "ee7473cd-c61a-4432-bac1-fd3fdc004c7c",
+      "name": "Get Weekly PRs",
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const period = $('Set Period').first().json;\nconst openedRes = $('Get Opened Issues').first().json;\nconst closedRes = $('Get Closed Issues').first().json;\nconst triageRes = $('Get Needs Triage').first().json;\nconst prsRes = $('Get Weekly PRs').first().json;\n\nconst openedItems = openedRes.items || [];\nconst closedItems = closedRes.items || [];\nconst triageItems = triageRes.items || [];\nconst prItems = prsRes.items || [];\n\nconst byType = {\n  bug: 0,\n  feature: 0,\n  task: 0,\n  'needs-triage': 0,\n  other: 0,\n};\n\nconst byAuthor = {};\n\nfor (const issue of openedItems) {\n  const labelNames = (issue.labels || []).map((l) =>\n    (typeof l === 'string' ? l : l.name || '').toLowerCase()\n  );\n\n  let matched = false;\n  if (labelNames.includes('bug')) {\n    byType.bug += 1;\n    matched = true;\n  }\n  if (labelNames.includes('feature') || labelNames.includes('feature-request')) {\n    byType.feature += 1;\n    matched = true;\n  }\n  if (labelNames.includes('task')) {\n    byType.task += 1;\n    matched = true;\n  }\n  if (labelNames.includes('needs-triage')) {\n    byType['needs-triage'] += 1;\n    matched = true;\n  }\n  if (!matched) {\n    byType.other += 1;\n  }\n\n  const author = issue.user?.login || 'unknown';\n  byAuthor[author] = (byAuthor[author] || 0) + 1;\n}\n\nconst authorsSorted = Object.entries(byAuthor)\n  .map(([author, count]) => ({ author, count }))\n  .sort((a, b) => b.count - a.count);\n\nreturn [\n  {\n    json: {\n      week_start: period.week_start,\n      week_end: period.week_end,\n      opened_total: openedRes.total_count ?? openedItems.length,\n      closed_total: closedRes.total_count ?? closedItems.length,\n      needs_triage_total: triageRes.total_count ?? triageItems.length,\n      prs_total: prsRes.total_count ?? prItems.length,\n      bug: byType.bug,\n      feature: byType.feature,\n      task: byType.task,\n      needs_triage: byType['needs-triage'],\n      other: byType.other,\n      byType,\n      byAuthor,\n      authorsSorted,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "cf5b8a24-2375-4087-bc48-e32ba5e43283",
+      "name": "Aggregate Stats"
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $('Calculate Delta').first().json;\nconst llmOut = $input.first().json;\n\nconst escapeHtml = (str) =>\n  String(str ?? '')\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;');\n\nconst formatDelta = (key) => {\n  if (s.deltaFormatted && s.deltaFormatted[key] !== undefined && s.deltaFormatted[key] !== null) {\n    return String(s.deltaFormatted[key]);\n  }\n  const val = s.delta?.[key];\n  if (val === undefined || val === null || val === '') return 'н/д';\n  if (typeof val === 'number') {\n    if (val > 0) return `+${val}`;\n    return String(val);\n  }\n  return String(val);\n};\n\nconst deltaCell = (key, invertColor = false) => {\n  const text = formatDelta(key);\n  let color = '#555';\n  if (text.startsWith('+') && text !== '+0') {\n    color = invertColor ? '#c5221f' : '#137333';\n  } else if (text.startsWith('-')) {\n    color = invertColor ? '#137333' : '#c5221f';\n  }\n  return `<td style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;font-weight:600;color:${color};\">${escapeHtml(text)}</td>`;\n};\n\nconst aiCommentRaw = llmOut.text || llmOut.output || llmOut.response || 'Нет комментария.';\nconst aiCommentHtml = escapeHtml(aiCommentRaw).replace(/\\n/g, '<br>');\n\nconst authorRows = (s.authorsSorted || [])\n  .map(\n    ({ author, count }) => `\n      <tr>\n        <td style=\"padding:8px 12px;border:1px solid #ddd;\">@${escapeHtml(author)}</td>\n        <td style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">${count}</td>\n      </tr>`\n  )\n  .join('');\n\nconst html = `\n<div style=\"font-family:Arial,sans-serif;max-width:680px;color:#222;line-height:1.5;\">\n  <h2>Еженедельная статистика GitHub (${escapeHtml(s.week_start)} — ${escapeHtml(s.week_end)})</h2>\n\n  <div style=\"background:#f0f6ff;border-left:4px solid #1a73e8;padding:12px 16px;margin:16px 0 24px 0;border-radius:4px;\">\n    <h3 style=\"margin:0 0 8px 0;color:#1a73e8;\">AI-комментарий недели</h3>\n    <p style=\"margin:0;\">${aiCommentHtml}</p>\n  </div>\n\n  <h3>Сводка за неделю</h3>\n  <table style=\"border-collapse:collapse;width:100%;margin-bottom:20px;\">\n    <tr style=\"background:#f4f6f8;\">\n      <th style=\"padding:8px 12px;border:1px solid #ddd;text-align:left;\">Метрика</th>\n      <th style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">Значение</th>\n      <th style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">Δ к прошлой неделе</th>\n    </tr>\n    <tr>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;\">Открыто Issues</td>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">${s.opened_total}</td>\n      ${deltaCell('opened_total')}\n    </tr>\n    <tr>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;\">Закрыто Issues</td>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">${s.closed_total}</td>\n      ${deltaCell('closed_total')}\n    </tr>\n    <tr>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;\">Требуют триажа (needs-triage)</td>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">${s.needs_triage_total}</td>\n      ${deltaCell('needs_triage_total', true)}\n    </tr>\n    <tr>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;\">Pull Requests</td>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">${s.prs_total}</td>\n      ${deltaCell('prs_total')}\n    </tr>\n  </table>\n\n  <h3>По типам Issues</h3>\n  <table style=\"border-collapse:collapse;width:100%;margin-bottom:20px;\">\n    <tr style=\"background:#f4f6f8;\">\n      <th style=\"padding:8px 12px;border:1px solid #ddd;text-align:left;\">Тип</th>\n      <th style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">Количество</th>\n      <th style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">Δ к прошлой неделе</th>\n    </tr>\n    <tr>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;\">bug</td>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">${s.bug}</td>\n      ${deltaCell('bug', true)}\n    </tr>\n    <tr>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;\">feature</td>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">${s.feature}</td>\n      ${deltaCell('feature')}\n    </tr>\n    <tr>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;\">task</td>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">${s.task}</td>\n      ${deltaCell('task')}\n    </tr>\n    <tr>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;\">needs-triage</td>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">${s.needs_triage}</td>\n      ${deltaCell('needs_triage', true)}\n    </tr>\n    <tr>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;\">other</td>\n      <td style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">${s.other}</td>\n      ${deltaCell('other', true)}\n    </tr>\n  </table>\n\n  <h3>По авторам</h3>\n  <table style=\"border-collapse:collapse;width:100%;\">\n    <tr style=\"background:#f4f6f8;\">\n      <th style=\"padding:8px 12px;border:1px solid #ddd;text-align:left;\">Автор</th>\n      <th style=\"padding:8px 12px;border:1px solid #ddd;text-align:right;\">Issues</th>\n    </tr>\n    ${authorRows || '<tr><td colspan=\"2\" style=\"padding:8px 12px;border:1px solid #ddd;\">Нет данных за неделю</td></tr>'}\n  </table>\n</div>\n`;\n\nreturn [\n  {\n    json: {\n      ...s,\n      aiComment: aiCommentRaw,\n      emailSubject: `GitHub Weekly Report (${s.week_start} — ${s.week_end})`,\n      emailHtml: html,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2848,
+        0
+      ],
+      "id": "8d77cf9e-b20e-4607-aa5f-0e54a6e32046",
+      "name": "Build Email HTML"
+    },
+    {
+      "parameters": {
+        "sendTo": "dmitkr3381@gmail.com",
+        "subject": "={{ $json.emailSubject }}",
+        "message": "={{ $json.emailHtml }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3104,
+        0
+      ],
+      "id": "ecb3e031-09dd-4641-8bf4-0c5a7115cb8d",
+      "name": "Send a message",
+      "webhookId": "7f98a0fd-9093-44a4-bde8-0bc066499766",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N2gwXeNy1bTm8lFI",
+          "name": "Gmail account 41"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "sdaur2HeYzuUBobs",
+          "mode": "list",
+          "cachedResultName": "weekly_stats",
+          "cachedResultUrl": "/projects/Xetz4g7cXpMbfRUw/datatables/sdaur2HeYzuUBobs"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        0
+      ],
+      "id": "abf3f46f-5bfb-475a-a782-b7f2bfa6e249",
+      "name": "Get Previous Weeks",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const current = $('Aggregate Stats').first().json;\n\nconst prevRows = $input\n  .all()\n  .map((item) => item.json)\n  .filter((row) => row && row.week_start && row.week_start !== current.week_start)\n  .sort((a, b) =>\n    String(b.week_end || b.week_start).localeCompare(String(a.week_end || a.week_start))\n  );\n\nconst prev = prevRows[0] || null;\n\nconst metricKeys = [\n  'opened_total',\n  'closed_total',\n  'needs_triage_total',\n  'prs_total',\n  'bug',\n  'feature',\n  'task',\n  'needs_triage',\n  'other',\n];\n\nconst toNum = (val) => {\n  const n = Number(val);\n  return Number.isFinite(n) ? n : 0;\n};\n\nconst formatDelta = (diff) => {\n  if (diff === null) return 'н/д';\n  if (diff > 0) return `+${diff}`;\n  return String(diff);\n};\n\nconst delta = {};\nconst deltaFormatted = {};\n\nfor (const key of metricKeys) {\n  if (prev) {\n    const diff = toNum(current[key]) - toNum(prev[key]);\n    delta[key] = diff;\n    deltaFormatted[key] = formatDelta(diff);\n  } else {\n    delta[key] = null;\n    deltaFormatted[key] = 'н/д';\n  }\n}\n\nreturn [\n  {\n    json: {\n      ...current,\n      hasPreviousWeek: Boolean(prev),\n      previousWeek: prev,\n      delta,\n      deltaFormatted,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        0
+      ],
+      "id": "cce819f2-1e4e-49bb-8f56-223fd827ccb4",
+      "name": "Calculate Delta"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "sdaur2HeYzuUBobs",
+          "mode": "list",
+          "cachedResultName": "weekly_stats",
+          "cachedResultUrl": "/projects/Xetz4g7cXpMbfRUw/datatables/sdaur2HeYzuUBobs"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "week_start",
+              "keyValue": "={{ $json.week_start }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "week_start": "={{ $json.week_start }}",
+            "week_end": "={{ $json.week_end }}",
+            "opened_total": "={{ $json.opened_total }}",
+            "closed_total": "={{ $json.closed_total }}",
+            "needs_triage_total": "={{ $json.needs_triage_total }}",
+            "prs_total": "={{ $json.prs_total }}",
+            "bug": "={{ $json.bug }}",
+            "feature": "={{ $json.feature }}",
+            "task": "={{ $json.task }}",
+            "needs_triage": "={{ $json.needs_triage }}",
+            "other": "={{ $json.other }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "week_start",
+              "displayName": "week_start",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "week_end",
+              "displayName": "week_end",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "opened_total",
+              "displayName": "opened_total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "closed_total",
+              "displayName": "closed_total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "needs_triage_total",
+              "displayName": "needs_triage_total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "prs_total",
+              "displayName": "prs_total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "bug",
+              "displayName": "bug",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "feature",
+              "displayName": "feature",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "task",
+              "displayName": "task",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "needs_triage",
+              "displayName": "needs_triage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "other",
+              "displayName": "other",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        0
+      ],
+      "id": "8c9e5144-4dce-4851-be58-1d7ddc8b7384",
+      "name": "Upsert row(s)"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ты — технический аналитик команды разработки. Подготовь краткий «AI-комментарий недели» для еженедельного отчёта по GitHub Issues.\n\nПериод: {{ $('Calculate Delta').first().json.week_start }} — {{ $('Calculate Delta').first().json.week_end }}\n\nТекущая неделя:\n- Открыто Issues: {{ $('Calculate Delta').first().json.opened_total }}\n- Закрыто Issues: {{ $('Calculate Delta').first().json.closed_total }}\n- Требуют триажа (needs-triage): {{ $('Calculate Delta').first().json.needs_triage_total }}\n- Pull Requests: {{ $('Calculate Delta').first().json.prs_total }}\n- По типам: bug={{ $('Calculate Delta').first().json.bug }}, feature={{ $('Calculate Delta').first().json.feature }}, task={{ $('Calculate Delta').first().json.task }}, needs-triage={{ $('Calculate Delta').first().json.needs_triage }}, other={{ $('Calculate Delta').first().json.other }}\n- Авторы: {{ JSON.stringify($('Calculate Delta').first().json.authorsSorted) }}\n\nИзменения (Δ) к прошлой неделе:\n{{ JSON.stringify($('Calculate Delta').first().json.delta) }}\n\nТребования к ответу:\n1. Напиши 3–5 связных предложений на русском языке в деловом, спокойном тоне.\n2. Кратко опиши главную динамику по сравнению с прошлой неделей с опорой на конкретные цифры и Δ (если данных за прошлую неделю нет — просто опиши картину текущей недели).\n3. Подсвети, на что команде стоит обратить внимание в первую очередь (например, рост багов, накопление needs-triage, разрыв между открытыми и закрытыми Issues или активность PR).\n4. При наличии данных коротко упомяни самого активного автора недели.\n5. Не выдумывай цифры и причины, которых нет во входных данных.\n6. Верни только чистый текст без заголовков, списков и Markdown-разметки (без **, #, -).",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2464,
+        0
+      ],
+      "id": "5ddcf35a-b4fd-4e63-bd54-29fc4faa8c9e",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openai/gpt-5",
+          "mode": "list",
+          "cachedResultName": "openai/gpt-5"
+        },
+        "options": {}
+      },
+      "id": "ff133b96-30ec-4175-aea3-5f0bb2c383ae",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        2464,
+        176
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "ojQnV66zx45lQfuC",
+          "name": "VseLLM OpenAI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Period",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Period": {
+      "main": [
+        [
+          {
+            "node": "Get Opened Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Opened Issues": {
+      "main": [
+        [
+          {
+            "node": "Get Closed Issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Closed Issues": {
+      "main": [
+        [
+          {
+            "node": "Get Needs Triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Needs Triage": {
+      "main": [
+        [
+          {
+            "node": "Get Weekly PRs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Weekly PRs": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Stats": {
+      "main": [
+        [
+          {
+            "node": "Get Previous Weeks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Email HTML": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Previous Weeks": {
+      "main": [
+        [
+          {
+            "node": "Calculate Delta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Delta": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert row(s)": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Build Email HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9430a5c2-d2c4-45c9-babe-e2efb1f1a21c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "68dbbb4e8fa686c3fd4e9982ade6836edb66976f207553e7ac22df961581c78c"
+  },
+  "nodeGroups": [],
+  "id": "0RphVEfZWoY5E7FB",
+  "tags": []
+}
