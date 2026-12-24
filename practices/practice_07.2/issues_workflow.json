@@ -1,0 +1,1043 @@
+{
+  "name": "Practice_7.2",
+  "nodes": [
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "value": "DimaChizh123",
+          "mode": "list",
+          "cachedResultName": "DimaChizh123",
+          "cachedResultUrl": "https://github.com/DimaChizh123"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "AITest",
+          "mode": "list",
+          "cachedResultName": "AITest",
+          "cachedResultUrl": "https://github.com/DimaChizh123/AITest"
+        },
+        "events": [
+          "issues"
+        ],
+        "options": {}
+      },
+      "id": "cb43f9fb-f371-4bce-8880-9d74e5eac41e",
+      "name": "Issue Trigger",
+      "type": "n8n-nodes-base.githubTrigger",
+      "position": [
+        -352,
+        -64
+      ],
+      "webhookId": "c6a30e53-bda5-4922-87f3-8cdfb399a35f",
+      "notesInFlow": false,
+      "typeVersion": 1,
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5671fe6d-1f77-4937-bfcc-ee44bc395484",
+              "name": "action",
+              "value": "={{ $json.body.action }}",
+              "type": "string"
+            },
+            {
+              "id": "9f8e1ccb-17c5-4263-baed-0b3cb0136a74",
+              "name": "title",
+              "value": "={{ $json.body.issue.title }}",
+              "type": "string"
+            },
+            {
+              "id": "0f13f622-f93c-4f4c-9094-91e8bb13b795",
+              "name": "body",
+              "value": "={{ $json.body.issue.body }}",
+              "type": "string"
+            },
+            {
+              "id": "abe636e9-65f0-416a-bf3b-4053ba05178a",
+              "name": "author_association",
+              "value": "={{ $json.body.issue.author_association }}",
+              "type": "string"
+            },
+            {
+              "id": "60e3398f-1427-4e9b-bc0e-e38f0046fa03",
+              "name": "login",
+              "value": "={{ $json.body.issue.user.login }}",
+              "type": "string"
+            },
+            {
+              "id": "0f6beec5-dcbf-4da8-af5a-269fe13e1348",
+              "name": "number",
+              "value": "={{ $json.body.issue.number }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -128,
+        -64
+      ],
+      "id": "907ac121-a9cc-4ee9-a847-d0a6020127d7",
+      "name": "Normalize"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.type }}",
+                    "rightValue": "bug",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "3818dc41-e4ca-4a4d-af4a-fc8ea705076b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "bug"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "f2f7ad75-62ac-4907-91c0-93536176cfa5",
+                    "leftValue": "={{ $json.output.type }}",
+                    "rightValue": "feature",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "feature"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a8a4395a-b172-4f49-a4f1-5739b74f4530",
+                    "leftValue": "={{ $json.output.type }}",
+                    "rightValue": "task",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "task"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1840,
+        -272
+      ],
+      "id": "385651c2-097a-496e-9030-f6019a150815",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b67413f4-12b1-4327-b5f9-5ceee151891b",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "opened",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "06185b8a-fb6b-496f-a112-4234083e373c",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "reopened",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        96,
+        -64
+      ],
+      "id": "57fd2549-cb1a-4072-b826-6274e28ca834",
+      "name": "If opened"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        336,
+        80
+      ],
+      "id": "fcf8fb64-617b-4280-b19b-e677e955ea67",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "1sWce0PHamDZ3mUj",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/1sWce0PHamDZ3mUj",
+          "cachedResultName": "LLM Workflow"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $('Normalize').first().json.title }}",
+            "body": "={{ $('Normalize').first().json.body }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1280,
+        -144
+      ],
+      "id": "8dbd24df-a619-46d1-a9ea-2633669b4f61",
+      "name": "Call 'LLM Workflow'"
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "9sqNNv5eNBSVLvTj",
+          "mode": "list",
+          "cachedResultName": "processed_issues",
+          "cachedResultUrl": "/projects/Xetz4g7cXpMbfRUw/datatables/9sqNNv5eNBSVLvTj"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "issue_id",
+              "keyValue": "={{ $json.number }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        336,
+        -128
+      ],
+      "id": "0de19ff7-a9db-4cab-8e02-17a22c23925a",
+      "name": "If row does not exist"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "9sqNNv5eNBSVLvTj",
+          "mode": "list",
+          "cachedResultName": "processed_issues",
+          "cachedResultUrl": "/projects/Xetz4g7cXpMbfRUw/datatables/9sqNNv5eNBSVLvTj"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "issue_id": "={{ $('Normalize').first().json.number }}",
+            "author": "={{ $('Normalize').first().json.login }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "issue_id",
+              "displayName": "issue_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "author",
+              "displayName": "author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3088,
+        96
+      ],
+      "id": "f1826469-cb92-43bf-a58b-8c02d20084b3",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "60c200fb-559b-41a6-a567-fb8065d9f490",
+              "leftValue": "={{ $json.output.type }}",
+              "rightValue": "unknown",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "d325612d-fb1a-4d0e-8e0d-b559e7bbf4f0",
+              "leftValue": "={{ $json.output.confidence }}",
+              "rightValue": 0.8,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1520,
+        -144
+      ],
+      "id": "3d625c01-7fa5-421a-b5d1-674036e6089f",
+      "name": "If unknown"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/DimaChizh123/AITest/issues/{{ $('Normalize').first().json.number }}/labels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"labels\": [\"bug\"]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        -272
+      ],
+      "id": "89771036-c0df-497d-ad98-c4c3ae8a030c",
+      "name": "Add Label: bug",
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/DimaChizh123/AITest/issues/{{ $('Normalize').first().json.number }}/labels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"labels\": [\"feature\"]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        -112
+      ],
+      "id": "1bbddf6e-bd01-4b14-94db-a67c4dc4c86d",
+      "name": "Add Label: feature",
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/DimaChizh123/AITest/issues/{{ $('Normalize').first().json.number }}/labels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"labels\": [\"task\"]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        48
+      ],
+      "id": "4e9842f6-fc42-4ddb-9946-cb1c80106caa",
+      "name": "Add Label: task",
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/DimaChizh123/AITest/issues/{{ $('Normalize').first().json.number }}/labels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"labels\": [\"needs-triage\"]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2160,
+        256
+      ],
+      "id": "765c76ce-5dfc-407f-b24e-de15034663f6",
+      "name": "Add Label: needs-triage",
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/DimaChizh123/AITest/issues/{{ $('Normalize').first().json.number }}/labels",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"labels\": [\"first-time-contributor\"]\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        816,
+        -272
+      ],
+      "id": "15a05a5a-a398-49db-9c70-b25565293726",
+      "name": "Add First Contributor Label",
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "DimaChizh123",
+          "mode": "list",
+          "cachedResultName": "DimaChizh123",
+          "cachedResultUrl": "https://github.com/DimaChizh123"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "AITest",
+          "mode": "list",
+          "cachedResultName": "AITest",
+          "cachedResultUrl": "https://github.com/DimaChizh123/AITest"
+        },
+        "issueNumber": "={{ $('Normalize').first().json.number }}",
+        "body": "=Привет @{{ $('Normalize').first().json.login }}! Рады вашему Issue😊"
+      },
+      "id": "17a4cb6f-f815-4a35-ab77-ad02d25c5877",
+      "name": "Add First Contributor Comment",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        1024,
+        -272
+      ],
+      "webhookId": "70d2db56-965b-4f1f-817c-1fbb311320c0",
+      "typeVersion": 1,
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "DimaChizh123",
+          "mode": "list",
+          "cachedResultName": "DimaChizh123",
+          "cachedResultUrl": "https://github.com/DimaChizh123"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "AITest",
+          "mode": "list",
+          "cachedResultName": "AITest",
+          "cachedResultUrl": "https://github.com/DimaChizh123/AITest"
+        },
+        "issueNumber": "={{ $('Normalize').first().json.number }}",
+        "body": "=Спасибо за баг-репорт! Поставили метку bug"
+      },
+      "id": "05877017-5a9e-4866-80cd-0a20d219ba39",
+      "name": "Add Bug Comment",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        2528,
+        -272
+      ],
+      "webhookId": "70d2db56-965b-4f1f-817c-1fbb311320c0",
+      "typeVersion": 1,
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "DimaChizh123",
+          "mode": "list",
+          "cachedResultName": "DimaChizh123",
+          "cachedResultUrl": "https://github.com/DimaChizh123"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "AITest",
+          "mode": "list",
+          "cachedResultName": "AITest",
+          "cachedResultUrl": "https://github.com/DimaChizh123/AITest"
+        },
+        "issueNumber": "={{ $('Normalize').first().json.number }}",
+        "body": "=Спасибо за идею! Поставили метку feature"
+      },
+      "id": "44993917-2cf2-4819-ac41-5a3d1f9def37",
+      "name": "Add Feature Comment",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        2528,
+        -112
+      ],
+      "webhookId": "70d2db56-965b-4f1f-817c-1fbb311320c0",
+      "typeVersion": 1,
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "DimaChizh123",
+          "mode": "list",
+          "cachedResultName": "DimaChizh123",
+          "cachedResultUrl": "https://github.com/DimaChizh123"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "AITest",
+          "mode": "list",
+          "cachedResultName": "AITest",
+          "cachedResultUrl": "https://github.com/DimaChizh123/AITest"
+        },
+        "issueNumber": "={{ $('Normalize').first().json.number }}",
+        "body": "=Спасибо за обращение! Поставили метку task"
+      },
+      "id": "eb246a94-b07e-4224-99e7-3f6ba5118f81",
+      "name": "Add Task Comment",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        2528,
+        48
+      ],
+      "webhookId": "70d2db56-965b-4f1f-817c-1fbb311320c0",
+      "typeVersion": 1,
+      "credentials": {
+        "githubApi": {
+          "id": "yppDu3gERhSghN6m",
+          "name": "DimaChizh123 GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0be730bd-98fb-480a-8179-f828af702e19",
+              "leftValue": "={{ $json.author_association }}",
+              "rightValue": "NONE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        528,
+        -160
+      ],
+      "id": "09a9485d-e816-4def-b97c-c54c02aceedf",
+      "name": "If First Contributor"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Issue Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "If opened",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If opened": {
+      "main": [
+        [
+          {
+            "node": "If row does not exist",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Add Label: bug",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add Label: feature",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add Label: task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add Label: needs-triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'LLM Workflow'": {
+      "main": [
+        [
+          {
+            "node": "If unknown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If row does not exist": {
+      "main": [
+        [
+          {
+            "node": "If First Contributor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If unknown": {
+      "main": [
+        [
+          {
+            "node": "Add Label: needs-triage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Label: needs-triage": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add First Contributor Label": {
+      "main": [
+        [
+          {
+            "node": "Add First Contributor Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add First Contributor Comment": {
+      "main": [
+        [
+          {
+            "node": "Call 'LLM Workflow'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Label: bug": {
+      "main": [
+        [
+          {
+            "node": "Add Bug Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Label: feature": {
+      "main": [
+        [
+          {
+            "node": "Add Feature Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Label: task": {
+      "main": [
+        [
+          {
+            "node": "Add Task Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Bug Comment": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Feature Comment": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Task Comment": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If First Contributor": {
+      "main": [
+        [
+          {
+            "node": "Add First Contributor Label",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'LLM Workflow'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "80375f0a-5999-40b8-84a8-ad9e6d121566",
+  "meta": {
+    "instanceId": "68dbbb4e8fa686c3fd4e9982ade6836edb66976f207553e7ac22df961581c78c"
+  },
+  "nodeGroups": [],
+  "id": "1KPvhWZIsGr5Fqmq",
+  "tags": []
+}
